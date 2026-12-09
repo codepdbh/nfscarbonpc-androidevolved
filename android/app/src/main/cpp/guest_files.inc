@@ -24,11 +24,12 @@ std::filesystem::path movieInOtherLanguage(const std::filesystem::path& missing)
 }
 // Speech banks (SOUND/SPEECH and SOUND/STREAMS: cop and crew voices, the in-engine
 // cutscenes): the game asks for <bank>_<language>.<ext>, and copies usually hold only
-// <bank>.<ext>. Handing it the plain bank instead (0.1.9-0.1.13) gave speech, but 8 of
-// the 9 reports that loaded one crashed when the race started, in the chunk walk at
-// 0x6AD870 (#252, #258, #261, #277), against 6 of 63 without. The missing bank stays
-// missing: the game runs without those voices, as it does on Windows. Logged once,
-// naming the bank that exists, so a report shows why the voices are silent.
+// <bank>.<ext>. Without a bank the game has no cop radio, crew or cutscene voices, so
+// it gets the plain bank, else the same bank in another language; the .evt, .idx and
+// .csi of a bank resolve alike. 0.1.14-0.1.15 left the bank missing, blaming it for
+// the race-start crash in the chunk check at 0x6AD870 (#252, #258, #261, #277); the
+// same crash came back without speech (#291, #294, #296, #306, all MediaTek), and the
+// speech lines were only there because they are logged as the race loads.
 std::filesystem::path speechInOtherLanguage(const std::filesystem::path& missing){
     auto folder=lower(missing.parent_path().filename().string());
     if(folder!="speech"&&folder!="streams")return missing;
@@ -42,10 +43,14 @@ std::filesystem::path speechInOtherLanguage(const std::filesystem::path& missing
         if(candidate==plain){chosen=entry.path();break;}
         if(chosen.empty()&&std::regex_match(candidate,other,name)&&other[1]==wanted[1]&&other[2]==wanted[2])chosen=entry.path();
     }
-    static std::set<std::string> logged;
-    if(logged.insert(file).second)NFS_RUNTIME_LOG(ANDROID_LOG_WARN,"NFSC","Speech %s missing (the folder has %s, which crashes races in this language): no voices from this bank",
-        file.c_str(),chosen.empty()?"no other language":chosen.filename().string().c_str());
-    return missing;
+    static std::set<std::string> logged;bool first=logged.insert(file).second;
+    if(chosen.empty()){
+        if(first)NFS_RUNTIME_LOG(ANDROID_LOG_WARN,"NFSC","Speech %s missing and no other language of this bank in %s: no voices from it",
+            file.c_str(),missing.parent_path().string().c_str());
+        return missing;
+    }
+    if(first)NFS_RUNTIME_LOG(ANDROID_LOG_INFO,"NFSC","Speech %s missing: using %s",file.c_str(),chosen.filename().string().c_str());
+    return chosen;
 }
 std::filesystem::path gamePath(std::string guest){
     std::replace(guest.begin(),guest.end(),'\\','/');auto normalized=lower(guest);
