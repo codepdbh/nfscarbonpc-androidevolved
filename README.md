@@ -26,6 +26,19 @@ The port includes the community online mod **NFSCO** ([nfsco.club](https://nfsco
 
 Carbon picks its language from the registry value `Language`. The launcher writes it: Spanish (Spain), Spanish (Mexico), English and the other languages whose `LANGUAGES/<language>_Global.bin` is in your copy.
 
+### Installing mods
+
+Carbon has **no `mods` folder yet**, so a mod's files go straight into the game folder:
+
+1. **Extract the mod** on your PC or phone.
+2. **Keep a copy of the original files** the mod will replace. Without it you cannot remove the mod.
+3. **Copy the mod's files into the `nfsc` folder**, each in its same folder (`nfsc/CARS/...`, `nfsc/GLOBAL/...`), and accept replacing.
+
+- **To remove the mod**, put the original files back.
+- **If the mod has an installer or is installed with a PC tool**, install it first on a copy of the game on your PC, then copy the files it changed into `nfsc`.
+- **Only data mods work**: cars, textures, vinyls, tracks, languages. Mods that need an `.asi`, a `.dll` or a modified `NFSC.exe` **do not work**. Do not replace the `.exe` and `.dll` files in the folder.
+- **If the game crashes with a mod**, go back to the original files and try again before reporting it.
+
 ### Building
 
 Requirements: Python 3 with `capstone` and `pefile`, the patched `pcrecomp` and `nfsu2-recompiled` (prepared DXVK tree, libadrenotools) checked out next to this folder, Android SDK/NDK, and the game in `../Need for Speed Carbon`.
@@ -60,3 +73,16 @@ No se incluyen archivos del juego: necesitas tu propia copia de PC. El código C
 **Online:** incluye el mod comunitario **NFSCO** ([nfsco.club](https://nfsco.club)), cuyos autores han autorizado traducir sus binarios para este port.
 
 **Idioma:** el launcher escribe el valor de registro `Language` que lee Carbon. Ofrece Español (España), Español (México), Inglés y los demás idiomas presentes en tu copia.
+
+### Cómo instalar mods
+
+Carbon todavía **no tiene carpeta `mods`**, así que los archivos del mod se ponen directamente en la carpeta del juego:
+
+1. **Descomprime el mod** en tu PC o en el teléfono.
+2. **Guarda una copia de los archivos originales** que el mod va a reemplazar. Sin esa copia no podrás quitar el mod.
+3. **Copia los archivos del mod a la carpeta `nfsc`**, cada uno en su misma carpeta (`nfsc/CARS/...`, `nfsc/GLOBAL/...`), y acepta reemplazar.
+
+- **Para quitar el mod**, vuelve a poner los archivos originales.
+- **Si el mod trae un instalador o se instala con un programa de PC**, instálalo primero en una copia del juego en tu PC y después copia a `nfsc` los archivos que haya cambiado.
+- **Solo sirven los mods de datos**: coches, texturas, vinilos, pistas, idiomas. **No funcionan** los que necesitan `.asi`, `.dll` o un `NFSC.exe` modificado. No reemplaces los `.exe` ni los `.dll` de la carpeta.
+- **Si el juego se cierra con un mod**, vuelve a los archivos originales y prueba otra vez antes de reportarlo.

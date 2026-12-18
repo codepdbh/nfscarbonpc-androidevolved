@@ -1,4 +1,6 @@
 #include "game_log.h"
+#include "crash_report.h"
+#include "game_language.h"
 #include <random>
 #include <unwind.h>
 #include <dlfcn.h>
@@ -534,6 +536,7 @@ uint32_t callGuest(uint32_t va,const uint32_t* args,size_t count,uint32_t cleanu
 inline uint32_t callGuest(uint32_t va,std::initializer_list<uint32_t> args,uint32_t cleanup=0,bool threadStart=false){return callGuest(va,args.begin(),args.size(),cleanup,threadStart);}
 inline uint32_t callGuest(uint32_t va,const std::vector<uint32_t>& args,uint32_t cleanup=0,bool threadStart=false){return callGuest(va,args.data(),args.size(),cleanup,threadStart);}
 #include "guest_threads.inc"
+CrashReport crashReport;  // crash_report.h
 #include "guest_files.inc"
 #include "guest_kernel.inc"
 #include "guest_input.inc"
@@ -1029,6 +1032,7 @@ std::string connectGuestRuntime(const char* executable) {
         NFS_RUNTIME_LOG(ANDROID_LOG_INFO,"NFSC","Guest heaps passed ownership, realloc preservation, zero tail, in-place failure and reuse checks");
         heaps=std::make_unique<GuestHeaps>(*memory);
 #if defined(__ANDROID__) || defined(NFS_D3D9_BACKEND)
+        crashReport.install("NFSC",memory->base(),GuestMemory::size,{&g_eax,&g_ecx,&g_edx,&g_ebx,&g_esp,&g_ebp,&g_esi,&g_edi,&g_cur_func});
         configureD3D9Bridge(memory->base(),allocate,freeD3DGuest);
 #endif
         loadImage(executable);
@@ -1070,6 +1074,7 @@ std::string connectGuestRuntime(const char* executable) {
         return "Entrada guest terminada: "+std::to_string(result);
     } catch (const std::exception& e) {
         NFS_RUNTIME_LOG(ANDROID_LOG_WARN,"NFSC","Guest integration boundary: %s",e.what());
+        if(!std::strstr(e.what(),"ExitProcess("))crashReport.logFiles();
         joinGuestThreads(guard);machineLease=nullptr;shutdownGuestSound();
 #if defined(__ANDROID__) || defined(NFS_D3D9_BACKEND)
         shutdownD3D9Bridge();

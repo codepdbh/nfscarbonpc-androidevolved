@@ -119,6 +119,12 @@ void exitThread(){
     if(!insideGuestThread)throw GuestStop("ExitThread en el hilo principal desde "+hex(g_cur_func));
     throw GuestThreadExit{arg(0)};
 }
+// Ends the calling thread, as the threads of NFSCO's C++ runtime do (0x010FD3FE, on the
+// way out of the game). The module stays: it is part of the translated image.
+void freeLibraryAndExitThread(){
+    if(!insideGuestThread)throw GuestStop("FreeLibraryAndExitThread en el hilo principal desde "+hex(g_cur_func));
+    throw GuestThreadExit{arg(1)};
+}
 void* guestThreadEntry(void* context){
     insideGuestThread=true;
     stayOnPerformanceCores();
